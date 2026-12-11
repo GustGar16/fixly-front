@@ -7,9 +7,10 @@ import { api, useApi } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
 import type { Booking, SchedulingRules } from "@/lib/api/types";
 import { isQuoteOnly, isQuoteVisit } from "@/lib/booking";
-import { EVENT_LABELS, PAYMENT_LABELS, dateTime, duration, money, timeOnly } from "@/lib/format";
+import { EVENT_LABELS, PAYMENT_LABELS, dateOnly, dateTime, duration, money, timeOnly } from "@/lib/format";
 import { toRequestedStart } from "@/lib/schedule";
 import BookingStatusBadge from "@/components/account/BookingStatusBadge";
+import QuoteCard from "@/components/account/QuoteCard";
 import TimePicker, { type Slot } from "@/components/book/TimePicker";
 import { Alert, Card, Field, LoadingBlock, Spinner, inputClass } from "@/components/ui/form";
 import Button from "@/components/ui/Button";
@@ -62,6 +63,7 @@ export default function BookingDetailPage({
   };
 
   const canCancel = ["REQUESTED", "RESCHEDULE_PROPOSED", "CONFIRMED"].includes(booking.status);
+  const quoted = Boolean(booking.quote && booking.quote.status !== "DRAFT"); // la cotización ya se envió
   const start = booking.scheduled_start ?? booking.requested_start;
 
   return (
@@ -70,17 +72,25 @@ export default function BookingDetailPage({
         <ArrowLeft className="h-4 w-4" /> Mis visitas
       </Link>
 
+      {searchParams.created && booking.status === "CONFIRMED" && (
+        <Alert tone="success" title="Listo. Tu trabajo quedó confirmado">
+          {booking.provider ? `${booking.provider.name} llegará` : "Llegaremos"} el {dateOnly(start)} a las {timeOnly(start)}. Si hay un cambio te lo notificaremos para que lo
+          confirmes.
+        </Alert>
+      )}
       {searchParams.created && booking.status === "REQUESTED" && (
         <Alert tone="success" title="Listo. Recibimos tu solicitud">
-          Asignaremos un colaborador y confirmaremos la hora. Si hay un cambio te lo notificaremos para que lo
-          confirmes.
+          {booking.provider
+            ? `${booking.provider.name} confirmará la hora.`
+            : "Asignaremos un colaborador y confirmaremos la hora."}{" "}
+          Si hay un cambio te lo notificaremos para que lo confirmes.
         </Alert>
       )}
 
       <Card className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-2xl font-semibold first-letter:uppercase">{dateTime(start)}</h2>
-          <BookingStatusBadge status={booking.status} />
+          <BookingStatusBadge status={booking.status} quote={booking.quote} />
         </div>
         <div className="grid gap-3 text-sm text-zelanto-ink/75 sm:grid-cols-2">
           <p className="flex items-start gap-2">
@@ -106,6 +116,11 @@ export default function BookingDetailPage({
           )}
         </div>
 
+        {booking.quote_visit_id && (
+          <Link href={`/account/bookings/${booking.quote_visit_id}`} className="inline-block text-sm font-medium text-zelanto-navy hover:underline">
+            Trabajo de tu cotización: ver la visita
+          </Link>
+        )}
         {booking.status === "REQUESTED" && (
           <p className="text-sm text-zelanto-ink/65">Estamos revisando la disponibilidad para confirmar tu hora.</p>
         )}
@@ -174,16 +189,24 @@ export default function BookingDetailPage({
 
       {actionError && <Alert tone="error">{actionError}</Alert>}
 
+      <QuoteCard booking={booking} rules={rules.data ?? null} onChange={setData} />
+
       <Card>
         <h3 className="text-lg font-semibold mb-3">Servicios</h3>
         <ul className="divide-y divide-zelanto-navy/10">
           {booking.items.map((item) => (
             <li key={item.id} className="flex items-start justify-between gap-3 py-3">
               <div>
-                <p className="font-medium">{item.vehicle?.display_name ?? item.category.brand_name}</p>
+                <p className="font-medium">{item.description ?? item.vehicle?.display_name ?? item.category.brand_name}</p>
                 <p className="text-sm text-zelanto-ink/60">
-                  {item.service.name}
-                  {item.size_class && ` · ${item.size_class.name}`} · {duration(item.duration_min)}
+                  {item.description ? (
+                    `${item.category.brand_name ?? item.category.name} · trabajo cotizado`
+                  ) : (
+                    <>
+                      {item.service.name}
+                      {item.size_class && ` · ${item.size_class.name}`} · {duration(item.duration_min)}
+                    </>
+                  )}
                 </p>
                 {item.price_adjusted_from && (
                   <p className="mt-1 text-xs text-amber-700">
@@ -191,7 +214,7 @@ export default function BookingDetailPage({
                   </p>
                 )}
               </div>
-              <span className="shrink-0 font-medium">{isQuoteVisit(item) ? "Por cotizar" : money(item.gross_price)}</span>
+              <span className="shrink-0 font-medium">{isQuoteVisit(item) ? (quoted ? "Sin costo" : "Por cotizar") : money(item.gross_price)}</span>
             </li>
           ))}
         </ul>
@@ -210,7 +233,9 @@ export default function BookingDetailPage({
           )}
           {isQuoteOnly(booking) ? (
             <p className="rounded-lg bg-zelanto-mist p-3 text-zelanto-ink/75">
-              La visita no tiene costo. Vemos el trabajo contigo y después te enviamos la cotización.
+              {quoted
+                ? "La visita no tuvo costo. Los conceptos y el total están en tu cotización."
+                : "La visita no tiene costo. Vemos el trabajo contigo y después te enviamos la cotización."}
             </p>
           ) : (
             <>
@@ -230,7 +255,8 @@ export default function BookingDetailPage({
         </dl>
       </Card>
 
-      {booking.status === "COMPLETED" && (
+      {/* La visita que solo fue para cotizar no se califica: se califica el trabajo. */}
+      {booking.status === "COMPLETED" && (booking.rating !== null || !isQuoteOnly(booking)) && (
         <Card className="space-y-3">
           <h3 className="text-lg font-semibold">{booking.rating ? "Tu calificación" : "¿Cómo te fue?"}</h3>
           {booking.rating ? (

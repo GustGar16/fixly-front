@@ -44,7 +44,7 @@ function NextVisit({ booking }: { booking: Booking }) {
           <p className="mt-3 text-2xl font-semibold text-zelanto-navy first-letter:uppercase md:text-3xl">{dateOnly(when)}</p>
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <span className="text-lg text-zelanto-ink/80">{timeOnly(when)}</span>
-            <BookingStatusBadge status={booking.status} />
+            <BookingStatusBadge status={booking.status} quote={booking.quote} />
           </div>
         </div>
         <div className="text-left md:text-right">
@@ -106,8 +106,16 @@ export default function AccountHome() {
         </Button>
       </div>
 
-      {(data.pending_proposals > 0 || data.to_rate) && (
+      {(data.pending_proposals > 0 || data.to_rate || data.quote_to_answer) && (
         <div className="space-y-3">
+          {data.quote_to_answer && (
+            <Alert tone="warning" title={data.pending_quotes === 1 ? "Tu cotización está lista" : `Tienes ${data.pending_quotes} cotizaciones por responder`}>
+              Revisa los conceptos, el total y la fecha propuesta. Puedes aceptarla tal cual o elegir otra hora.{" "}
+              <Link href={`/account/bookings/${data.quote_to_answer.id}`} className="font-semibold underline">
+                Ver la cotización
+              </Link>
+            </Alert>
+          )}
           {data.pending_proposals > 0 && (
             <Alert tone="warning" title="Tienes una propuesta de horario por responder">
               {data.pending_proposals === 1

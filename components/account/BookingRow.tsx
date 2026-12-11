@@ -25,7 +25,7 @@ export default function BookingRow({ booking }: { booking: Booking }) {
       <div className="flex-1 min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <p className="font-semibold text-zelanto-navy first-letter:uppercase">{dateTime(bookingWhen(booking))}</p>
-          <BookingStatusBadge status={booking.status} />
+          <BookingStatusBadge status={booking.status} quote={booking.quote} />
         </div>
         <p className="mt-1 truncate text-sm text-zelanto-ink/70">
           {booking.categories.map((c) => c.brand_name ?? c.name).join(" + ")} · {bookingDetail(booking)}

@@ -182,6 +182,31 @@ export type BookingItem = {
   duration_min: number;
   price_adjusted_from: string | null;
   adjustment_reason: string | null;
+  /** En un trabajo cotizado: el concepto ("Cortar pasto · 80 m²"). */
+  description: string | null;
+  quote_line_id: string | null;
+};
+
+export type QuoteStatus = "DRAFT" | "SENT" | "ACCEPTED" | "REJECTED" | "EXPIRED";
+
+/**
+ * La cotización que se armó en una visita de cotización. Mientras está en preparación
+ * (DRAFT) no trae conceptos ni total; version > 0 es que se está actualizando.
+ */
+export type WorkQuote = {
+  status: QuoteStatus;
+  version: number;
+  description: string | null;
+  duration_min: number | null;
+  total: string | null;
+  lines: { description: string; quantity: string | null; unit: "M2" | "METER" | "PIECE" | "HOUR" | null; amount: string }[];
+  /** Día y hora que propone el colaborador: se acepta (queda confirmado) o se elige otra. */
+  proposed_start: string | null;
+  sent_at: string | null;
+  valid_until: string | null;
+  responded_at: string | null;
+  rejection_reason: string | null;
+  job_booking_id: string | null;
 };
 
 export type BookingEvent = {
@@ -219,6 +244,9 @@ export type Booking = {
   review_text: string | null;
   created_at: string;
   events?: BookingEvent[];
+  quote: WorkQuote | null;
+  /** Si es un trabajo cotizado, la visita donde se cotizó. */
+  quote_visit_id: string | null;
 };
 
 export type SchedulingRules = {
@@ -253,6 +281,8 @@ export type BookingSummary = {
   upcoming: Booking[];
   upcoming_total: number;
   pending_proposals: number;
+  pending_quotes: number;
+  quote_to_answer: Booking | null;
   to_rate: Booking | null;
   to_rate_count: number;
   completed_count: number;

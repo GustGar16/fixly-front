@@ -1,4 +1,4 @@
-import type { BookingStatus, LocationType, PaymentMethod } from "@/lib/api/types";
+import type { BookingStatus, LocationType, PaymentMethod, QuoteStatus } from "@/lib/api/types";
 
 /** Todas las horas se muestran en hora de CDMX, sin importar dónde esté el navegador. */
 export const TIMEZONE = "America/Mexico_City";
@@ -54,6 +54,17 @@ export const STATUS_INFO: Record<BookingStatus, { label: string; tone: string }>
   CANCELLED: { label: "Cancelada", tone: "bg-gray-50 text-gray-600 border-gray-200" },
 };
 
+/** Una visita de cotización ya terminada se ve por cómo va su cotización. */
+export const QUOTE_STATUS_INFO: Record<QuoteStatus, { label: string; tone: string }> = {
+  DRAFT: { label: "Cotización en preparación", tone: "bg-zelanto-navy/5 text-zelanto-navy border-zelanto-navy/15" },
+  SENT: { label: "Cotización lista", tone: "bg-orange-50 text-orange-800 border-orange-200" },
+  ACCEPTED: { label: "Cotización aceptada", tone: "bg-emerald-50 text-emerald-800 border-emerald-200" },
+  REJECTED: { label: "Cotización rechazada", tone: "bg-gray-50 text-gray-600 border-gray-200" },
+  EXPIRED: { label: "Cotización vencida", tone: "bg-gray-50 text-gray-600 border-gray-200" },
+};
+
+export const UNIT_LABELS: Record<"M2" | "METER" | "PIECE" | "HOUR", string> = { M2: "m²", METER: "m", PIECE: "pzas", HOUR: "h" };
+
 export const ACTIVE_STATUSES: BookingStatus[] = [
   "REQUESTED",
   "RESCHEDULE_PROPOSED",
@@ -73,6 +84,9 @@ export const EVENT_LABELS: Record<string, string> = {
   COMPLETED: "Servicio terminado",
   CANCELLED: "Visita cancelada",
   RATED: "Calificaste el servicio",
+  QUOTE_SENT: "Te enviamos la cotización",
+  QUOTE_ACCEPTED: "Aceptaste la cotización",
+  QUOTE_REJECTED: "Rechazaste la cotización",
 };
 
 export const PAYMENT_LABELS: Record<PaymentMethod, string> = {

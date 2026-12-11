@@ -250,6 +250,32 @@ Backend: repo `fixly-back` (FastAPI). Local en `http://localhost:8000`; el front
   propio. Se manda el servicio de la rama ("Visita de cotización") sin vehículo; la visita
   va sin precio, sin cupón ni forma de pago, y en la cuenta se ve "Por cotizar"
   (`lib/booking.ts`).
+- **Cotizaciones (decisión del 2026-12-10, fase 1).** El colaborador arma la cotización
+  en la visita y la envía desde el panel. En `/account/bookings/[id]` va la tarjeta
+  `components/account/QuoteCard.tsx`:
+  - En preparación: solo se avisa que se está preparando (o actualizando, si ya se había
+    enviado). Sin conceptos ni total.
+  - Lista: en qué consiste el trabajo, los conceptos con su precio, el total, la
+    duración, la vigencia (15 días) y la **fecha propuesta** por el colaborador
+    (decisión del 2026-12-10). Se crea el trabajo como otra visita, con quien cotizó, y
+    se abre esa visita (`POST /bookings/{id}/quote/accept`):
+    - **Aceptar:** solo forma de pago y notas; el trabajo queda confirmado a esa hora.
+      Si ya no está disponible, se pasa a elegir otra con el aviso de la API.
+    - **Elegir otra hora:** `TimePicker` con la duración de la cotización; el trabajo
+      queda por confirmar.
+    - **Rechazar**, con un motivo opcional.
+    - Sin fecha propuesta (cotizaciones de antes), solo "Aceptar y elegir hora".
+  - Aceptada, rechazada o vencida: se dice así. La vencida invita a pedir otra por
+    WhatsApp.
+  - El trabajo trae un renglón por concepto (`item.description`), liga a la visita donde
+    se cotizó (`quote_visit_id`) y no lleva cupón.
+  - Una visita de cotización terminada se ve por el estado de su cotización
+    (`QUOTE_STATUS_INFO` en `lib/format.ts`). `isQuoteVisit` excluye los conceptos de un
+    trabajo cotizado (`quote_line_id`).
+  - Inicio avisa cuando hay una cotización por responder (`quote_to_answer` y
+    `pending_quotes` de `/bookings/summary`).
+  - **La visita de cotización no se califica** (decisión del 2026-12-10): solo el
+    trabajo. Se oculta "¿Cómo te fue?" (`isQuoteOnly`) y la API no la pide en Inicio.
 - Pensado para varias ramas en la misma visita: el primer paso permite elegir varias y cada
   rama con precio agrega su propio paso (`components/book/BookingWizard.tsx`). Hoy están
   activas `car` y `garden`; las demás aparecen como "Próximamente".
