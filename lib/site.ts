@@ -2,7 +2,7 @@ export const site = {
   name: "Zelanto",
   tagline: "Cuidamos tu patrimonio",
   description:
-    "Servicios para el hogar en Ciudad de México, con un solo contacto. Agenda en línea con Zelanto.",
+    "Servicios para el hogar a domicilio, con un solo contacto. Agenda en línea con Zelanto.",
   // PENDIENTE: número real de WhatsApp. Mientras tanto se muestra marcado como pendiente.
   phone: "+52 55 0000 0000",
   phonePending: true,
@@ -10,7 +10,8 @@ export const site = {
   whatsappMessage: "Hola Zelanto, me gustaría cotizar un servicio.",
   // PENDIENTE: correo con el dominio propio (aún no hay dominio).
   email: null as string | null,
-  city: "Ciudad de México",
+  // Decisión (2026-12-28): el sitio no menciona ciudad ni zona; la cobertura se dice en general.
+  serviceArea: "Servicio a domicilio",
 };
 
 export const whatsappLink = (message?: string) =>

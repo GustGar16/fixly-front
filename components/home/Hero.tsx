@@ -50,7 +50,7 @@ export default function Hero() {
           transition={{ duration: 0.9, delay: 0.4, ease }}
           className="mx-auto mt-14 inline-flex items-center gap-2 rounded-full border border-white/25 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-white/85"
         >
-          <MapPin className="h-3.5 w-3.5" aria-hidden /> {site.city}
+          <MapPin className="h-3.5 w-3.5" aria-hidden /> {site.serviceArea}
         </motion.p>
       </div>
     </section>

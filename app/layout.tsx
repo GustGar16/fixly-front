@@ -23,9 +23,10 @@ export const metadata: Metadata = {
   },
   description: site.description,
   keywords: [
+    "servicios para el hogar",
     "lavado de autos a domicilio",
-    "detallado automotriz CDMX",
-    "lavado de autos CDMX",
+    "detallado automotriz a domicilio",
+    "jardinería a domicilio",
     site.name,
   ],
   openGraph: {

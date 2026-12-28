@@ -29,7 +29,7 @@ export default function Nosotros() {
           id="nosotros-titulo"
           eyebrow="Nosotros"
           title={`${site.tagline}.`}
-          description={`${site.name} es una empresa de servicios para el hogar en ${site.city}. Trabajamos con orden, cuidamos lo que nos confías y entregamos cada trabajo revisado.`}
+          description={`${site.name} es una empresa de servicios para el hogar. Trabajamos con orden, cuidamos lo que nos confías y entregamos cada trabajo revisado.`}
         />
       </div>
 

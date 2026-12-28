@@ -1,7 +1,7 @@
 # CLAUDE.md — Zelanto (sitio web)
 
-Zelanto (antes **Fixly**) es una empresa de servicios para el cuidado del patrimonio en
-Ciudad de México. El nombre vigente es **Zelanto**: en el sitio no debe quedar ninguna
+Zelanto (antes **Fixly**) es una empresa de servicios para el cuidado del patrimonio, a
+domicilio. El nombre vigente es **Zelanto**: en el sitio no debe quedar ninguna
 mención visible de "Fixly". No se menciona origen familiar ni años de experiencia.
 
 Los nombres técnicos siguen con "fixly" y **no se renombran sin preguntar**: repos
@@ -126,7 +126,12 @@ Mucho espacio en blanco, tipografía protagonista y fotografía grande.
   React Hook Form, Headless UI y fuentes con `next/font/google`.
 - Responsive y primero para celular; imágenes con `next/image`; metadatos y Open Graph;
   botón flotante de WhatsApp en todas las páginas (soporte).
-- Opera en **Ciudad de México**. WhatsApp: placeholder `+52 55 0000 0000` (pendiente del
+- **Decisión (2026-12-28): el sitio no menciona ciudad ni zona.** La operación arranca
+  enfocada en Atizapán de Zaragoza (Condado de Sayavedra), pero eso no se dice en el
+  sitio: la cobertura va en general como "Servicio a domicilio" (`site.serviceArea` en
+  `lib/site.ts`) y Contacto invita a confirmar la zona por WhatsApp. Sin mapa de cobertura
+  ni ciudades en los metadatos. "Hora de CDMX" en el código es la zona horaria
+  (`America/Mexico_City`), no la zona de servicio. WhatsApp: placeholder `+52 55 0000 0000` (pendiente del
   número real). Las URL van en inglés (`/account`, `/book`); el contenido,
   en español.
 - `SITE_URL` (variable del front) define `metadataBase` cuando haya dominio; sin ella se
