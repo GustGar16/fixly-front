@@ -199,7 +199,7 @@ Backend: repo `fixly-back` (FastAPI). Local en `http://localhost:8000`; el front
 - Un error de validación del usuario no debe responder 401 (con 401 el proxy borra la
   sesión): por eso una contraseña actual incorrecta al cambiarla responde 400.
 - **Decisión (2026-12-09): el panel de colaboradores y administración es otra app**
-  (repo `fixly-panel`, carpeta `../panel`), con su propia sesión (`/auth/panel/login`,
+  (repo `zelanto-panel`, carpeta `../panel`), con su propia sesión (`/auth/panel/login`,
   cookies `fixly_panel_*`). Este sitio es solo para clientes: su sesión no abre `/staff`
   ni `/admin` en la API, y su proxy tampoco deja pasar esas rutas (`BLOCKED` en
   `app/api/fixly/[...path]/route.ts`). No agregues pantallas de colaborador ni de admin aquí.
